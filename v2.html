@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:,">
+<title>Verkoopdashboard · ADG Veendam</title>
+<style>
+  /* Verkoopdashboard, versie 2 (essentie). Demodata. Fonts uit de offertemodule. */
+  @font-face{font-family:'Toyota Type';src:url('/fonts/ToyotaType-Book.otf') format('opentype');font-weight:400;font-display:swap}
+  @font-face{font-family:'Toyota Type';src:url('/fonts/ToyotaType-Regular.otf') format('opentype');font-weight:500;font-display:swap}
+  @font-face{font-family:'Toyota Type';src:url('/fonts/ToyotaType-Semibold.otf') format('opentype');font-weight:600;font-display:swap}
+
+  :root{
+    --ink:#282830; --muted:#6b7280;
+    --app-bg:#eef0f2; --surface:#fff; --surface-2:#f4f6f7; --line:#e5e7eb;
+    --accent:#EB0A1E; --neer:#c90916; --neer-bg:#fdecec; --op:#12805c;
+    --nav-w:84px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:'Toyota Type',system-ui,sans-serif;background:var(--app-bg);color:var(--ink);font-size:14px;line-height:1.4;-webkit-font-smoothing:antialiased}
+  button,select{font-family:inherit;font-size:inherit;color:inherit}
+
+  #zijmenu{display:flex;flex-direction:column;gap:2px;position:fixed;top:0;left:0;bottom:0;width:var(--nav-w);background:var(--surface);border-right:1px solid var(--line);padding:14px 6px}
+  .nav-merk{font-size:15px;font-weight:600;text-align:center;margin:0 0 12px}
+  .nav-merk span{color:var(--accent)}
+  .nav-item{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:none;border-radius:10px;padding:9px 2px 8px;font-size:10px;font-weight:600;line-height:1.2;color:var(--muted);text-align:center;cursor:default}
+  .nav-item svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .nav-item.actief{background:#fdecec;color:var(--accent)}
+  .nav-ruimte{flex:1}
+
+  .app{margin-left:var(--nav-w);padding:24px 32px 60px;max-width:1360px}
+  .topbalk{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:28px}
+  .topbalk h1{font-size:28px;font-weight:500;margin:0;flex:1 1 auto}
+  .ctrl{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 10px 6px 16px}
+  .ctrl label{font-size:13px}
+  .ctrl select{border:none;background:transparent;font-weight:600;padding:4px 2px;outline:none;cursor:pointer}
+
+  section{margin-bottom:36px}
+  .sectiekop{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 12px}
+  .sectiekop h2{font-size:20px;font-weight:500;margin:0}
+  .bron{font-size:13px}
+
+  .kpis{display:grid;gap:12px;margin-bottom:12px}
+  .kpis.k4{grid-template-columns:repeat(4,1fr)}
+  .kpis.k5{grid-template-columns:repeat(5,1fr)}
+  .kpi{background:var(--surface);border-radius:16px;padding:16px 18px}
+  .kpi .l{font-size:13px}
+  .kpi .w{font-size:28px;font-weight:500;margin:6px 0 4px;font-variant-numeric:tabular-nums}
+  .kpi .s{font-size:13px}
+  .kpi .s b{font-weight:600}
+
+  /* Trechter: vier stappen met de conversie ertussen */
+  .trechter{display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;align-items:center;gap:0;margin-bottom:12px}
+  .trechter .kpi{height:100%}
+  .pijl{display:flex;flex-direction:column;align-items:center;padding:0 10px;font-size:13px;font-weight:600}
+  .pijl svg{width:22px;height:14px;fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+
+  .kaart{background:var(--surface);border-radius:16px;padding:6px 0;overflow:hidden}
+  table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+  th,td{padding:10px 18px;text-align:right;white-space:nowrap}
+  th:first-child,td:first-child{text-align:left}
+  th{font-weight:600;border-bottom:1px solid var(--line)}
+  th[title]{cursor:help;text-decoration:underline dotted;text-underline-offset:3px}
+  td{border-bottom:1px solid var(--line)}
+  tbody tr:last-child td{border-bottom:none}
+  tfoot td{font-weight:600;border-top:1px solid var(--line);border-bottom:none;background:var(--surface-2)}
+  tbody tr.klik{cursor:pointer}
+  tbody tr.klik:hover td{background:var(--surface-2)}
+  tr.sel td{background:#fdecec !important;font-weight:600}
+  .laag{color:var(--neer);font-weight:600}
+  td.links{text-align:left}
+
+  .transkop{display:flex;align-items:center;justify-content:space-between;padding:12px 18px 6px}
+  .transkop h3{font-size:15px;font-weight:600;margin:0}
+  .seg{display:flex;background:var(--surface-2);border-radius:999px;padding:3px}
+  .seg button{border:none;background:none;border-radius:999px;padding:5px 12px;cursor:pointer;font-weight:600;font-size:13px}
+  .seg button.aan{background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .scroll{max-height:420px;overflow-y:auto}
+  .scroll thead th{position:sticky;top:0;background:var(--surface);z-index:1}
+
+  .twee{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+  .fi{background:var(--surface);border-radius:16px;padding:16px 18px}
+  .fi h3{font-size:15px;font-weight:600;margin:0 0 12px}
+  .fi-rij{display:grid;grid-template-columns:110px 1fr 120px;align-items:center;gap:14px;margin:10px 0;font-size:13px}
+  .fi-rij .n{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+  .balk{position:relative;height:10px;background:var(--surface-2);border-radius:999px}
+  .balk i{position:absolute;left:0;top:0;bottom:0;background:var(--ink);border-radius:999px}
+
+  @media (max-width:1000px){
+    .kpis.k4,.kpis.k5{grid-template-columns:repeat(2,1fr)}
+    .trechter{grid-template-columns:1fr 1fr;gap:12px}
+    .pijl{display:none}
+    .twee{grid-template-columns:1fr}
+    .kaart{overflow-x:auto}
+  }
+  .kpi,.fi{min-width:0}
+  @media (max-width:700px){
+    #zijmenu{display:none}
+    .app{margin-left:0;padding:16px 14px 40px}
+    .topbalk h1{font-size:24px;flex-basis:100%}
+    .kpi .w{font-size:22px}
+    .fi-rij{grid-template-columns:80px 1fr 100px;gap:8px}
+  }
+</style>
+</head>
+<body>
+
+<nav id="zijmenu" aria-label="Menu">
+  <div class="nav-merk">ADG<span>.</span></div>
+  <div class="nav-item"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>Start</div>
+  <div class="nav-item"><svg viewBox="0 0 24 24"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/><path d="M12 11v6M9 14h6"/></svg>Nieuwe offerte</div>
+  <div class="nav-item"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>Offertes</div>
+  <div class="nav-item"><svg viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8" r="1.5"/></svg>Prijskaart</div>
+  <div class="nav-item actief"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Verkoop&shy;dashboard</div>
+  <div class="nav-ruimte"></div>
+  <div class="nav-item"><svg viewBox="0 0 24 24"><path d="M15 4h4v16h-4"/><path d="M10 8l-4 4 4 4"/><path d="M6 12h10"/></svg>Uitloggen</div>
+</nav>
+
+<main class="app">
+  <div class="topbalk">
+    <h1>Verkoopteam Veendam</h1>
+    <div class="ctrl"><label for="periode">Periode</label>
+      <select id="periode">
+        <option value="maand">December</option>
+        <option value="vorige">November</option>
+        <option value="kwartaal">Dit kwartaal</option>
+        <option value="jaar" selected>2026</option>
+      </select></div>
+    <div class="ctrl"><label for="verkoper">Verkoper</label><select id="verkoper"></select></div>
+  </div>
+
+  <section>
+    <div class="sectiekop"><h2>Van lead tot verkoop</h2><span class="bron">Bron: Gripp</span></div>
+    <div class="trechter" id="trechter"></div>
+    <div class="kaart"><table id="tTrechter"></table></div>
+  </section>
+
+  <section>
+    <div class="sectiekop"><h2>Transactieresultaat</h2><span class="bron">Bron: CAR IT</span></div>
+    <div class="kpis k5" id="kpiTrans"></div>
+    <div class="kaart" style="margin-bottom:12px"><table id="tTrans"></table></div>
+    <div class="kaart">
+      <div class="transkop"><h3 id="transTitel">Transacties</h3>
+        <div class="seg" id="sortSeg"><button data-s="marge" class="aan">Laagste marge eerst</button><button data-s="datum">Nieuwste eerst</button></div></div>
+      <div class="scroll"><table id="tAutos"></table></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sectiekop"><h2>F&amp;I</h2><span class="bron">Bron: Gripp</span></div>
+    <div class="twee" id="fiKaarten"></div>
+    <div class="kaart"><table id="tFi"></table></div>
+  </section>
+</main>
+
+<script>
+/* ---------- Demodata (vast zaadje, dus elke keer dezelfde cijfers) ---------- */
+const TEAM = [
+  {naam:"Tom de Vries", fte:1,   kracht:1.05, ca:.47, co:.70, cv:.52, fin:.78, finV:.34, verz:.70, verzV:.46, marge:1350},
+  {naam:"Lisa Bakker",  fte:1,   kracht:1.15, ca:.51, co:.78, cv:.49, fin:.86, finV:.41, verz:.81, verzV:.52, marge:1180},
+  {naam:"Mark Jansen",  fte:0.8, kracht:0.95, ca:.44, co:.81, cv:.55, fin:.64, finV:.27, verz:.55, verzV:.38, marge:1420},
+  {naam:"Eva Smit",     fte:1,   kracht:1.00, ca:.38, co:.74, cv:.47, fin:.71, finV:.30, verz:.62, verzV:.41, marge: 990},
+  {naam:"Rob Visser",   fte:1,   kracht:0.80, ca:.41, co:.66, cv:.39, fin:.58, finV:.22, verz:.48, verzV:.33, marge: 820, starter:true}
+];
+const MODELLEN = [
+  ["Toyota Aygo X 5-deurs",20500],["Toyota Yaris Hybrid 5-deurs",27900],["Toyota Yaris Cross Hybrid",32900],
+  ["Toyota C-HR Hybrid",41500],["Toyota Corolla Touring Sports",38900],["Toyota RAV4 Plug-in Hybrid",51900],
+  ["Toyota bZ4X",44900],["Suzuki Swift 1.2 Smart Hybrid",21400],["Suzuki Vitara 1.4 Boosterjet",30900],
+  ["Suzuki S-Cross 1.4 Hybrid",32400],["Suzuki e VITARA",37900]
+];
+const VANDAAG = new Date(2026,11,18);
+let zaad = 20261218;
+const rnd = () => (zaad = (zaad * 1664525 + 1013904223) % 4294967296) / 4294967296;
+const rond = x => Math.max(0, Math.round(x));
+const norm = () => { let s = 0; for (let i = 0; i < 6; i++) s += rnd(); return s - 3; };
+const LET = "BDFGHJKLNPRSTVXZ";
+const kenteken = () => { const l = () => LET[Math.floor(rnd()*LET.length)]; return `${l()}${l()}${l()}-${10+Math.floor(rnd()*89)}-${l()}`; };
+
+const DATA = [];   // per verkoper per maand
+const AUTOS = [];  // transacties
+TEAM.forEach(v => {
+  for (let m = 0; m < 12; m++) {
+    const deel = m === 11 ? VANDAAG.getDate() / 31 : 1;
+    const seizoen = [0.9,1,1.15,1.05,1,1.05,0.85,0.8,1,1.05,1,1.1][m];
+    const leads = rond((40 + norm()*5) * v.fte * v.kracht * seizoen * deel);
+    const afspr = rond(leads * (v.ca + norm()*0.03));
+    const off = rond(afspr * (v.co + norm()*0.04));
+    const verk = rond(off * (v.cv + norm()*0.04));
+    const finA = rond(verk * (v.fin + norm()*0.05)), finV = Math.min(finA, rond(verk * (v.finV + norm()*0.04)));
+    const verzA = rond(verk * (v.verz + norm()*0.05)), verzV = Math.min(verzA, rond(verk * (v.verzV + norm()*0.04)));
+    DATA.push({naam:v.naam, m, leads, afspr, off, verk, finA, finV, verzA, verzV});
+    for (let i = 0; i < verk; i++) {
+      const [omschr, basis] = MODELLEN[Math.floor(rnd()*MODELLEN.length)];
+      const opbrengst = basis * (0.97 + rnd()*0.06);
+      const kortingPct = Math.max(0, 6 + norm()*2.2);
+      const marge = v.marge * (basis/33000) + norm()*900;
+      const dag = 1 + Math.floor(rnd() * (m === 11 ? VANDAAG.getDate() : 28));
+      AUTOS.push({naam:v.naam, m, datum:new Date(2026,m,dag), omschr, kenteken:kenteken(),
+        opbrengst, kortingPct, kostprijs:opbrengst - marge, marge, margePct: marge/opbrengst*100});
+    }
+  }
+});
+
+/* ---------- Helpers ---------- */
+const eur0 = new Intl.NumberFormat("nl-NL",{style:"currency",currency:"EUR",maximumFractionDigits:0});
+const eur2 = new Intl.NumberFormat("nl-NL",{style:"currency",currency:"EUR",minimumFractionDigits:2});
+const getal = new Intl.NumberFormat("nl-NL");
+const pct = (a,b) => b ? Math.round(a/b*100) : null;
+const pctT = (a,b) => { const p = pct(a,b); return p === null ? "–" : p + "%"; };
+const pct1 = x => x.toLocaleString("nl-NL",{minimumFractionDigits:1,maximumFractionDigits:1}) + "%";
+const datumT = d => d.toLocaleDateString("nl-NL",{day:"2-digit",month:"2-digit",year:"numeric"});
+const som = (rij,k) => rij.reduce((s,r) => s + r[k], 0);
+const $ = id => document.getElementById(id);
+
+const MAANDEN = {maand:[11], vorige:[10], kwartaal:[9,10,11], jaar:[0,1,2,3,4,5,6,7,8,9,10,11]};
+let sorteer = "marge";
+
+$("verkoper").innerHTML = `<option value="">Hele team</option>` + TEAM.map(v => `<option>${v.naam}</option>`).join("");
+
+function totalen(rijen){
+  const t = {}; ["leads","afspr","off","verk","finA","finV","verzA","verzV"].forEach(k => t[k] = som(rijen,k)); return t;
+}
+
+/* Rood als iemand meer dan 5 procentpunt onder het team zit */
+const laag = (a,b,teamA,teamB) => (pct(a,b) !== null && pct(teamA,teamB) !== null && pct(a,b) < pct(teamA,teamB) - 5) ? ' class="laag"' : "";
+
+function render(){
+  const mnd = MAANDEN[$("periode").value];
+  const wie = $("verkoper").value;
+  const inPer = r => mnd.includes(r.m);
+  const rijen = DATA.filter(inPer);
+  const team = totalen(rijen);
+  const per = TEAM.map(v => ({v, t: totalen(rijen.filter(r => r.naam === v.naam))}));
+  const ik = wie ? per.find(p => p.v.naam === wie).t : team;
+  const gem = k => Math.round(team[k] / TEAM.length);
+
+  /* Trechter */
+  const stap = (l,k) => `<div class="kpi"><div class="l">${l}</div><div class="w">${getal.format(ik[k])}</div><div class="s">${wie ? `teamgemiddelde <b>${getal.format(gem(k))}</b>` : `gemiddeld <b>${getal.format(gem(k))}</b> per verkoper`}</div></div>`;
+  const pijl = (a,b) => `<div class="pijl"><svg viewBox="0 0 22 14"><path d="M1 7h19M14 1l6 6-6 6"/></svg>${pctT(ik[b],ik[a])}</div>`;
+  $("trechter").innerHTML = stap("Leads op naam","leads") + pijl("leads","afspr") + stap("Afspraken","afspr") + pijl("afspr","off") + stap("Offertes","off") + pijl("off","verk") + stap("Verkocht","verk");
+
+  const label = v => v.naam + (v.fte < 1 ? ` (${String(v.fte).replace(".",",")} fte)` : v.starter ? " (starter)" : "");
+  const rijT = (naam,t,isTeam,lab) => `<tr class="${isTeam?"":"klik"}${naam===wie?" sel":""}" data-naam="${naam}"><td>${lab||naam}</td>
+    <td>${getal.format(t.leads)}</td><td>${getal.format(t.afspr)}</td><td${isTeam?"":laag(t.afspr,t.leads,team.afspr,team.leads)}>${pctT(t.afspr,t.leads)}</td>
+    <td>${getal.format(t.off)}</td><td${isTeam?"":laag(t.off,t.afspr,team.off,team.afspr)}>${pctT(t.off,t.afspr)}</td>
+    <td>${getal.format(t.verk)}</td><td${isTeam?"":laag(t.verk,t.off,team.verk,team.off)}>${pctT(t.verk,t.off)}</td>
+    <td${isTeam?"":laag(t.verk,t.leads,team.verk,team.leads)}>${pctT(t.verk,t.leads)}</td></tr>`;
+  $("tTrechter").innerHTML = `<thead><tr><th>Verkoper</th><th>Leads</th><th>Afspraken</th><th title="Afspraken gedeeld door leads">Lead → afspraak</th><th>Offertes</th><th title="Offertes gedeeld door afspraken">Afspraak → offerte</th><th>Verkocht</th><th title="Verkocht gedeeld door offertes">Offerte → verkocht</th><th title="Verkocht gedeeld door leads">Lead → verkocht</th></tr></thead>
+    <tbody>${per.map(p => rijT(p.v.naam, p.t, false, label(p.v))).join("")}</tbody>
+    <tfoot>${rijT("Team",team,true)}</tfoot>`;
+
+  /* Transactieresultaat */
+  const autos = AUTOS.filter(inPer);
+  const mijn = wie ? autos.filter(a => a.naam === wie) : autos;
+  const tr = lijst => ({n:lijst.length, marge:som(lijst,"marge"), opbr:som(lijst,"opbrengst"),
+    korting: lijst.length ? som(lijst,"kortingPct")/lijst.length : 0, neg: lijst.filter(a => a.marge < 0).length});
+  const tTeam = tr(autos), tIk = tr(mijn);
+  const mpa = t => t.n ? t.marge / t.n : 0;
+  const k = (l,w,s) => `<div class="kpi"><div class="l">${l}</div><div class="w">${w}</div><div class="s">${s}</div></div>`;
+  const vs = s => wie ? `team <b>${s}</b>` : "&nbsp;";
+  $("kpiTrans").innerHTML =
+    k("Auto's gefactureerd", getal.format(tIk.n), wie ? `teamgemiddelde <b>${Math.round(tTeam.n/TEAM.length)}</b>` : "&nbsp;") +
+    k("Marge totaal", eur0.format(tIk.marge), tIk.opbr ? `${pct1(tIk.marge/tIk.opbr*100)} van de opbrengst` : "&nbsp;") +
+    k("Marge per auto", eur0.format(mpa(tIk)), vs(eur0.format(mpa(tTeam)))) +
+    k("Gemiddelde korting", pct1(tIk.korting), vs(pct1(tTeam.korting))) +
+    k("Negatieve marge", `${tIk.neg} ${tIk.neg === 1 ? "auto" : "auto's"}`, eur0.format(som(mijn.filter(a => a.marge < 0),"marge")));
+
+  const rijTr = (naam,t,isTeam) => `<tr class="${isTeam?"":"klik"}${naam===wie?" sel":""}" data-naam="${naam}"><td>${naam}</td><td>${t.n}</td><td>${eur0.format(t.marge)}</td>
+    <td${!isTeam && mpa(t) < mpa(tTeam)*0.85 ? ' class="laag"' : ""}>${eur0.format(mpa(t))}</td><td${!isTeam && t.korting > tTeam.korting + 0.5 ? ' class="laag"' : ""}>${pct1(t.korting)}</td><td>${t.neg}</td></tr>`;
+  $("tTrans").innerHTML = `<thead><tr><th>Verkoper</th><th>Auto's</th><th>Marge totaal</th><th>Marge per auto</th><th>Gemiddelde korting</th><th>Negatieve marge</th></tr></thead>
+    <tbody>${TEAM.map(v => rijTr(v.naam, tr(autos.filter(a => a.naam === v.naam)))).join("")}</tbody><tfoot>${rijTr("Team",tTeam,true)}</tfoot>`;
+
+  $("transTitel").textContent = `Transacties${wie ? " van " + wie : ""} (${mijn.length})`;
+  const lijst = [...mijn].sort(sorteer === "marge" ? (a,b) => a.marge - b.marge : (a,b) => b.datum - a.datum);
+  $("tAutos").innerHTML = `<thead><tr><th>Datum</th><th style="text-align:left">Auto</th><th style="text-align:left">Kenteken</th>${wie?"":'<th style="text-align:left">Verkoper</th>'}<th>Opbrengst</th><th>Korting</th><th>Kostprijs</th><th>Marge</th><th>Marge %</th></tr></thead>
+    <tbody>${lijst.map(a => `<tr><td>${datumT(a.datum)}</td><td class="links">${a.omschr}</td><td class="links">${a.kenteken}</td>${wie?"":`<td class="links">${a.naam}</td>`}
+      <td>${eur2.format(a.opbrengst)}</td><td>${pct1(a.kortingPct)}</td><td>${eur2.format(a.kostprijs)}</td>
+      <td${a.marge<0?' class="laag"':""}>${eur2.format(a.marge)}</td><td${a.marge<0?' class="laag"':""}>${pct1(a.margePct)}</td></tr>`).join("") || `<tr><td colspan="9">Geen transacties in deze periode.</td></tr>`}</tbody>`;
+
+  /* F&I */
+  const fiKaart = (titel,a,v) => `<div class="fi"><h3>${titel}${wie ? ", " + wie : ""}</h3>
+    <div class="fi-rij"><span>Aangeboden</span><div class="balk"><i style="width:${pct(ik[a],ik.verk)||0}%"></i></div><span class="n">${ik[a]} van ${ik.verk} · ${pctT(ik[a],ik.verk)}</span></div>
+    <div class="fi-rij"><span>Verkocht</span><div class="balk"><i style="width:${pct(ik[v],ik.verk)||0}%"></i></div><span class="n">${ik[v]} van ${ik.verk} · ${pctT(ik[v],ik.verk)}</span></div>
+    ${wie ? `<div class="fi-rij"><span>Team verkocht</span><div class="balk"><i style="width:${pct(team[v],team.verk)||0}%;background:var(--muted)"></i></div><span class="n">${pctT(team[v],team.verk)}</span></div>` : ""}</div>`;
+  $("fiKaarten").innerHTML = fiKaart("Financiering","finA","finV") + fiKaart("Autoverzekering","verzA","verzV");
+
+  const rijFi = (naam,t,isTeam) => {
+    const c = (a,b) => `<td${isTeam?"":laag(t[a],t.verk,team[a],team.verk)}>${t[a]} · ${pctT(t[a],t.verk)}</td>`;
+    return `<tr class="${isTeam?"":"klik"}${naam===wie?" sel":""}" data-naam="${naam}"><td>${naam}</td><td>${t.verk}</td>${c("finA")}${c("finV")}${c("verzA")}${c("verzV")}</tr>`;
+  };
+  $("tFi").innerHTML = `<thead><tr><th>Verkoper</th><th>Auto's verkocht</th><th title="Percentage van de verkochte auto's">Financiering aangeboden</th><th title="Percentage van de verkochte auto's">Financiering verkocht</th><th title="Percentage van de verkochte auto's">Verzekering aangeboden</th><th title="Percentage van de verkochte auto's">Verzekering verkocht</th></tr></thead>
+    <tbody>${per.map(p => rijFi(p.v.naam,p.t)).join("")}</tbody><tfoot>${rijFi("Team",team,true)}</tfoot>`;
+}
+
+/* Klik op een verkoper in een tabel = filter op die verkoper (nog een keer = hele team) */
+document.addEventListener("click", e => {
+  const tr = e.target.closest("tr.klik"); if (!tr) return;
+  const n = tr.dataset.naam; $("verkoper").value = $("verkoper").value === n ? "" : n; render();
+});
+$("periode").onchange = render;
+$("verkoper").onchange = render;
+$("sortSeg").onclick = e => { const b = e.target.closest("button"); if (!b) return; sorteer = b.dataset.s;
+  [...$("sortSeg").children].forEach(x => x.classList.toggle("aan", x === b)); render(); };
+render();
+</script>
+</body>
+</html>
