@@ -38,7 +38,14 @@
   .ctrl label{font-size:13px}
   .ctrl select{border:none;background:transparent;font-weight:600;padding:4px 2px;outline:none;cursor:pointer}
 
-  section{margin-bottom:36px}
+  .tabs{display:flex;gap:8px;margin:0 0 20px}
+  .tabs button{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:9px 18px;font-size:15px;font-weight:500;cursor:pointer;white-space:nowrap}
+  .tabs button:hover{border-color:var(--ink)}
+  .tabs button.aan{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600}
+  section{display:none}
+  section.aan{display:block}
+  .sectiekop h2{display:none}
+  .sectiekop{justify-content:flex-end}
   .sectiekop{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 12px}
   .sectiekop h2{font-size:20px;font-weight:500;margin:0}
   .bron{font-size:13px}
@@ -102,7 +109,10 @@
     .app{margin-left:0;padding:16px 14px 40px}
     .topbalk h1{font-size:24px;flex-basis:100%}
     .kpi .w{font-size:22px}
-    .fi-rij{grid-template-columns:80px 1fr 100px;gap:8px}
+    .fi-rij{grid-template-columns:84px 1fr auto;gap:8px}
+    .fi-rij .n{white-space:nowrap}
+    .tabs{flex-wrap:wrap;gap:6px}
+    .tabs button{font-size:14px;padding:8px 14px}
   }
 </style>
 </head>
@@ -132,13 +142,19 @@
     <div class="ctrl"><label for="verkoper">Verkoper</label><select id="verkoper"></select></div>
   </div>
 
-  <section>
+  <div class="tabs" id="tabs" role="tablist">
+    <button data-tab="trechter" class="aan">Van lead tot verkoop</button>
+    <button data-tab="trans">Transactieresultaat</button>
+    <button data-tab="fi">F&amp;I</button>
+  </div>
+
+  <section id="trechterSec" class="aan">
     <div class="sectiekop"><h2>Van lead tot verkoop</h2><span class="bron">Bron: Gripp</span></div>
     <div class="trechter" id="trechter"></div>
     <div class="kaart"><table id="tTrechter"></table></div>
   </section>
 
-  <section>
+  <section id="transSec">
     <div class="sectiekop"><h2>Transactieresultaat</h2><span class="bron">Bron: CAR IT</span></div>
     <div class="kpis k5" id="kpiTrans"></div>
     <div class="kaart" style="margin-bottom:12px"><table id="tTrans"></table></div>
@@ -149,7 +165,7 @@
     </div>
   </section>
 
-  <section>
+  <section id="fiSec">
     <div class="sectiekop"><h2>F&amp;I</h2><span class="bron">Bron: Gripp</span></div>
     <div class="twee" id="fiKaarten"></div>
     <div class="kaart"><table id="tFi"></table></div>
@@ -304,6 +320,14 @@ $("periode").onchange = render;
 $("verkoper").onchange = render;
 $("sortSeg").onclick = e => { const b = e.target.closest("button"); if (!b) return; sorteer = b.dataset.s;
   [...$("sortSeg").children].forEach(x => x.classList.toggle("aan", x === b)); render(); };
+function toonTab(t){
+  if (!["trechter","trans","fi"].includes(t)) t = "trechter";
+  [...$("tabs").children].forEach(b => b.classList.toggle("aan", b.dataset.tab === t));
+  ["trechter","trans","fi"].forEach(x => $(x + "Sec").classList.toggle("aan", x === t));
+  history.replaceState(null, "", "#" + t);
+}
+$("tabs").onclick = e => { const b = e.target.closest("button"); if (b) toonTab(b.dataset.tab); };
+toonTab(location.hash.slice(1));
 render();
 </script>
 </body>
