@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:,">
+<title>Verkoopdashboard · ADG Veendam</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/bundle.css">
+<style>
+  /* Verkoopdashboard v3 op het design system "ADG Groep Web Apps". Demodata. */
+  .adg-shell{height:100vh;flex-wrap:nowrap}
+  .adg-shell>.adg-sidebar{flex:0 0 var(--sidebar);height:100vh;overflow-y:auto}
+  .adg-shell>.adg-main{flex:1 1 auto;height:100vh;overflow-y:auto}
+  .adg-page>*{max-width:var(--content-max)}
+  .adg-nav-item .adg-icon{color:var(--ink-2)}
+  .adg-sidebar__brand img{height:18px}
+  .adg-sidebar__brand{gap:var(--space-2)}
+  .adg-sidebar__app{padding-left:var(--space-2);white-space:nowrap}
+
+  /* Tabs als pills */
+  .vd-pills{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-bottom:var(--space-6)}
+  .vd-pills button{min-height:var(--control-md);padding:10px var(--space-5);border:0;border-radius:var(--radius-pill);font:inherit;font-size:15px;line-height:24px;font-weight:500;color:var(--ink);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line-strong);cursor:pointer}
+  .vd-pills button:hover{background:var(--surface-2)}
+  .vd-pills button[aria-selected="true"]{background:var(--ink);color:var(--on-brand);font-weight:600;box-shadow:none}
+
+  .vd-grid{display:grid;gap:var(--space-4);margin-bottom:var(--space-4)}
+  .vd-grid--13{grid-template-columns:minmax(0,1fr)}
+  @media (min-width:481px){
+    .adg-funnel__row{grid-template-columns:120px minmax(0,1fr) 56px}
+    .adg-funnel__conv{padding-left:calc(120px + var(--space-3))}
+  }
+  .vd-stats{display:grid;gap:var(--space-4);margin-bottom:var(--space-4);grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+  .adg-card{min-width:0}
+  .vd-stats .adg-card{padding:var(--space-5)}
+  .adg-stat__foot{flex-wrap:wrap;gap:4px var(--space-2)}
+  .vd-panel[hidden]{display:none}
+
+  /* Tabel */
+  .vd-tablewrap{overflow-x:auto;margin:0 calc(var(--space-6) * -1) calc(var(--space-6) * -1)}
+  .vd-table{width:100%;border-collapse:collapse;font-size:14px;line-height:20px;font-variant-numeric:tabular-nums}
+  .vd-table th,.vd-table td{padding:12px var(--space-4);text-align:right;white-space:nowrap}
+  .vd-table th:first-child,.vd-table td:first-child{text-align:left;padding-left:var(--space-6)}
+  .vd-table th:last-child,.vd-table td:last-child{padding-right:var(--space-6)}
+  .vd-table th{font-size:13px;line-height:18px;font-weight:500;color:var(--ink-2);border-bottom:1px solid var(--line)}
+  .vd-table td{border-top:1px solid var(--line)}
+  .vd-table tbody tr:first-child td{border-top:0}
+  .vd-table td.l,.vd-table th.l{text-align:left}
+  .vd-table tfoot td{font-weight:600;background:var(--surface-2)}
+  .vd-table tbody tr.klik{cursor:pointer}
+  .vd-table tbody tr.klik:hover td{background:var(--surface-2)}
+  .vd-table tr.sel td{background:var(--brand-soft) !important;font-weight:600}
+  .vd-laag{color:var(--danger-ink);font-weight:600}
+  .vd-scroll{max-height:440px;overflow-y:auto}
+  .vd-scroll thead th{position:sticky;top:0;background:var(--surface);z-index:1}
+  .vd-naam{display:flex;align-items:center;gap:var(--space-3)}
+  .vd-naam small{font-size:13px;color:var(--ink-2);font-weight:500}
+
+  /* Balk in een cel, met het teamgemiddelde als streep */
+  .vd-cel{display:inline-flex;align-items:center;gap:var(--space-3);justify-content:flex-end}
+  .vd-bar{position:relative;width:96px;height:8px;border-radius:var(--radius-pill);background:var(--neutral-soft)}
+  .vd-bar i{position:absolute;inset:0 auto 0 0;border-radius:inherit;background:var(--chart-bar)}
+  .vd-bar b{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:1px;background:var(--ink)}
+  .vd-cel span{min-width:4ch;text-align:right}
+
+  /* Periodekiezer */
+  .vd-period{position:relative}
+  .vd-period__btn{display:inline-flex;align-items:center;gap:var(--space-3);min-height:var(--control-md);padding:6px var(--space-4);border:1px solid var(--line-control);border-radius:var(--radius-md);background:var(--surface);font:inherit;color:var(--ink);cursor:pointer;text-align:left}
+  .vd-period__btn:hover{border-color:var(--ink-2)}
+  .vd-period__btn .adg-icon{color:var(--ink-2)}
+  .vd-period__txt{display:grid;font-size:14px;line-height:18px}
+  .vd-period__txt b{font-weight:600}
+  .vd-period__txt span{color:var(--ink-2)}
+  .vd-pop{position:absolute;right:0;top:calc(100% + 8px);z-index:var(--z-drawer);width:760px;max-width:calc(100vw - 24px);background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:var(--shadow-md);display:grid;grid-template-columns:180px minmax(0,1fr);overflow:hidden;animation:adg-fade 120ms ease-out}
+  .vd-pop[hidden]{display:none}
+  .vd-presets{display:flex;flex-direction:column;padding:var(--space-2);border-right:1px solid var(--line);background:var(--surface-2)}
+  .vd-presets button{height:36px;padding:0 var(--space-3);border:0;border-radius:var(--radius-sm);background:none;font:inherit;font-size:14px;color:var(--ink);text-align:left;cursor:pointer}
+  .vd-presets button:hover{background:var(--surface)}
+  .vd-presets button[aria-pressed="true"]{background:var(--surface);font-weight:600;box-shadow:var(--shadow-xs),0 0 0 1px var(--line)}
+  .vd-popmain{padding:var(--space-4) var(--space-5);display:grid;gap:var(--space-4);min-width:0}
+  .vd-range{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2)}
+  .vd-range .adg-input{width:160px;height:var(--control-sm);font-size:14px}
+  .vd-cals{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-6)}
+  .vd-cal__kop{display:flex;align-items:center;justify-content:space-between;height:32px;margin-bottom:var(--space-1);font-size:14px;font-weight:600}
+  .vd-cal__kop button{width:32px;height:32px;display:grid;place-items:center;border:0;border-radius:var(--radius-sm);background:none;color:var(--ink);cursor:pointer}
+  .vd-cal__kop button:hover{background:var(--surface-2)}
+  .vd-cal__kop button[hidden]{visibility:hidden;display:grid}
+  .vd-cal table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+  .vd-cal th{height:28px;font-weight:500;color:var(--ink-2)}
+  .vd-cal td{padding:1px 0;text-align:center}
+  .vd-cal td button{width:100%;height:32px;border:0;border-radius:0;background:none;font:inherit;color:var(--ink);cursor:pointer}
+  .vd-cal td button:hover{box-shadow:inset 0 0 0 1px var(--ink);border-radius:var(--radius-sm)}
+  .vd-cal td button:disabled{color:var(--line-strong);cursor:default;box-shadow:none}
+  .vd-cal td.in button{background:var(--neutral-soft)}
+  .vd-cal td.cmp button{box-shadow:inset 0 -3px 0 var(--info)}
+  .vd-cal td.rand button{background:var(--ink);color:var(--on-brand);border-radius:var(--radius-sm);font-weight:600}
+  .vd-cmp{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3);padding-top:var(--space-4);border-top:1px solid var(--line)}
+  .vd-cmp label{display:inline-flex;align-items:center;gap:var(--space-2);font-size:14px;font-weight:500;cursor:pointer}
+  .vd-cmp input[type=checkbox]{width:18px;height:18px;accent-color:var(--ink)}
+  .vd-cmp .adg-select{width:auto;height:var(--control-sm);font-size:14px}
+  .vd-cmp .adg-input{width:150px;height:var(--control-sm);font-size:14px}
+  .vd-cmp__streep{width:16px;height:3px;border-radius:2px;background:var(--info)}
+  .vd-popfoot{display:flex;justify-content:flex-end;gap:var(--space-2)}
+  .vd-sel{width:auto;height:var(--control-md);min-width:180px}
+
+  @media (max-width:900px){
+    .adg-shell{height:auto;flex-wrap:wrap}
+    .adg-shell>.adg-sidebar{flex:1 1 100%;height:auto;flex-direction:row;align-items:center;border-right:0;border-bottom:1px solid var(--line);padding:var(--space-2) var(--space-3)}
+    .adg-sidebar .adg-nav-item,.adg-sidebar__label,.adg-sidebar__foot{display:none}
+    .adg-sidebar__brand{margin:0}
+    .adg-shell>.adg-main{height:auto;overflow:visible}
+    .adg-topbar{position:static;padding:10px var(--space-4)}
+    .adg-topbar__end{margin-left:0;width:100%}
+    .adg-page{padding:var(--space-4)}
+    .vd-grid--13{grid-template-columns:1fr}
+    .vd-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3)}
+    .vd-stats .adg-card{padding:var(--space-4)}
+    .adg-stat__value{font-size:24px;line-height:28px}
+    .vd-pop{position:fixed;left:8px;right:8px;top:72px;width:auto;max-height:calc(100vh - 88px);overflow-y:auto;grid-template-columns:1fr}
+    .vd-presets{flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--line)}
+    .vd-cals{grid-template-columns:1fr}
+    .vd-cal--2{display:none}
+    .vd-cal--1 .vd-cal__kop button[hidden]{visibility:visible}
+  }
+</style>
+</head>
+<body>
+<div class="adg-shell">
+  <nav class="adg-sidebar" aria-label="Hoofdmenu">
+    <div class="adg-sidebar__brand"><img src="assets/adg-groep-zwart-rood.svg" alt="ADG Groep"><span class="adg-sidebar__app">Offertemodule</span></div>
+    <a class="adg-nav-item" href="#"><span data-icon="home"></span>Start</a>
+    <a class="adg-nav-item" href="#"><span data-icon="plus"></span>Nieuwe offerte</a>
+    <a class="adg-nav-item" href="#"><span data-icon="list"></span>Offertes</a>
+    <a class="adg-nav-item" href="#"><span data-icon="euro"></span>Prijskaart</a>
+    <a class="adg-nav-item" href="#" aria-current="page"><span data-icon="chart"></span>Verkoopdashboard</a>
+  </nav>
+
+  <div class="adg-main">
+    <header class="adg-topbar">
+      <nav class="adg-crumbs" aria-label="Kruimelpad"><span>Verkoopdashboard</span><span data-icon="chevron-right" data-size="16"></span><span aria-current="page">Veendam</span></nav>
+      <div class="adg-topbar__end">
+        <select class="adg-select vd-sel" id="verkoper" aria-label="Verkoper"></select>
+        <div class="vd-period">
+          <button type="button" class="vd-period__btn" id="periodeKnop" aria-haspopup="dialog" aria-expanded="false">
+            <span data-icon="calendar"></span><span class="vd-period__txt"><b id="periodeTxt"></b><span id="vergelijkTxt"></span></span><span data-icon="chevron-down" data-size="18"></span>
+          </button>
+          <div class="vd-pop" id="pop" role="dialog" aria-label="Periode kiezen" hidden>
+            <div class="vd-presets" id="presets"></div>
+            <div class="vd-popmain">
+              <div class="vd-range">
+                <input class="adg-input" type="date" id="van" aria-label="Van"><span>tot en met</span><input class="adg-input" type="date" id="tot" aria-label="Tot en met">
+              </div>
+              <div class="vd-cals">
+                <div class="vd-cal vd-cal--1" id="cal1"></div>
+                <div class="vd-cal vd-cal--2" id="cal2"></div>
+              </div>
+              <div class="vd-cmp">
+                <label><input type="checkbox" id="cmpAan" checked>Vergelijken met</label>
+                <select class="adg-select" id="cmpModus" aria-label="Vergelijken met">
+                  <option value="vorige">Vorige periode</option>
+                  <option value="jaar">Zelfde periode vorig jaar</option>
+                  <option value="eigen">Aangepast</option>
+                </select>
+                <span id="cmpEigen" hidden><input class="adg-input" type="date" id="cVan" aria-label="Vergelijken van"> tot en met <input class="adg-input" type="date" id="cTot" aria-label="Vergelijken tot en met"></span>
+                <span class="vd-cmp__streep" aria-hidden="true"></span><span id="cmpLabel" class="adg-muted" style="font-size:14px"></span>
+              </div>
+              <div class="vd-popfoot">
+                <button type="button" class="adg-btn adg-btn--ghost adg-btn--sm" id="annuleer">Annuleren</button>
+                <button type="button" class="adg-btn adg-btn--primary adg-btn--sm" id="toepassen">Toepassen</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="adg-page">
+      <div class="adg-page__head"><h1 class="adg-page__title">Verkoopteam Veendam</h1></div>
+
+      <div class="vd-pills" role="tablist" id="tabs">
+        <button role="tab" data-tab="trechter" aria-selected="true">Van lead tot verkoop</button>
+        <button role="tab" data-tab="trans" aria-selected="false">Transactieresultaat</button>
+        <button role="tab" data-tab="fi" aria-selected="false">F&amp;I</button>
+      </div>
+
+      <section class="vd-panel" id="p-trechter">
+        <div class="vd-stats" id="kTrechter"></div>
+        <div class="vd-grid vd-grid--13">
+          <div class="adg-card"><div class="adg-card__head"><h2 class="adg-card__title" id="trechterTitel">Trechter</h2><span class="adg-badge">Gripp</span></div><ul class="adg-funnel" id="funnel"></ul></div>
+          <div class="adg-card"><div class="adg-card__head"><h2 class="adg-card__title">Per verkoper</h2><span class="adg-badge">Gripp</span></div><div class="vd-tablewrap"><table class="vd-table" id="tTrechter"></table></div></div>
+        </div>
+      </section>
+
+      <section class="vd-panel" id="p-trans" hidden>
+        <div class="vd-stats" id="kTrans"></div>
+        <div class="adg-card" style="margin-bottom:var(--space-4)"><div class="adg-card__head"><h2 class="adg-card__title">Per verkoper</h2><span class="adg-badge">CAR IT</span></div><div class="vd-tablewrap"><table class="vd-table" id="tTrans"></table></div></div>
+        <div class="adg-card"><div class="adg-card__head"><h2 class="adg-card__title" id="autosTitel">Transacties</h2>
+          <div class="adg-segmented" id="sortSeg"><button type="button" data-s="marge" aria-pressed="true">Laagste marge eerst</button><button type="button" data-s="datum" aria-pressed="false">Nieuwste eerst</button></div></div>
+          <div class="vd-tablewrap vd-scroll"><table class="vd-table" id="tAutos"></table></div></div>
+      </section>
+
+      <section class="vd-panel" id="p-fi" hidden>
+        <div class="vd-stats" id="kFi"></div>
+        <div class="adg-card"><div class="adg-card__head"><h2 class="adg-card__title">Per verkoper</h2><span class="adg-badge">Gripp</span></div><div class="vd-tablewrap"><table class="vd-table" id="tFi"></table></div></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script src="js/bundle.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const IC = (n,s) => ADGApps.icon(n,{size:s||16});
+
+/* ---------- Demodata: per verkoper per dag, vast zaadje ---------- */
+const D0 = new Date(2025,0,1);
+const VANDAAG = new Date(2026,11,18);
+const dag = d => Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate()) - D0) / 864e5);
+const datum = i => new Date(D0.getFullYear(), D0.getMonth(), D0.getDate() + i);
+const T = dag(VANDAAG), N = T + 1;
+
+const TEAM = [
+  {naam:"Tom de Vries", fte:1,   k:1.05, ca:.47, co:.70, cv:.52, fin:.78, finV:.34, verz:.70, verzV:.46, marge:1350},
+  {naam:"Lisa Bakker",  fte:1,   k:1.15, ca:.51, co:.78, cv:.49, fin:.86, finV:.41, verz:.81, verzV:.52, marge:1180},
+  {naam:"Mark Jansen",  fte:0.8, k:0.95, ca:.44, co:.81, cv:.55, fin:.64, finV:.27, verz:.55, verzV:.38, marge:1420},
+  {naam:"Eva Smit",     fte:1,   k:1.00, ca:.38, co:.74, cv:.47, fin:.71, finV:.30, verz:.62, verzV:.41, marge: 990},
+  {naam:"Rob Visser",   fte:1,   k:0.80, ca:.41, co:.66, cv:.39, fin:.58, finV:.22, verz:.48, verzV:.33, marge: 820, starter:true}
+];
+const MODELLEN = [["Toyota Aygo X 5-deurs",20500],["Toyota Yaris Hybrid 5-deurs",27900],["Toyota Yaris Cross Hybrid",32900],["Toyota C-HR Hybrid",41500],
+  ["Toyota Corolla Touring Sports",38900],["Toyota RAV4 Plug-in Hybrid",51900],["Toyota bZ4X",44900],["Suzuki Swift 1.2 Smart Hybrid",21400],
+  ["Suzuki Vitara 1.4 Boosterjet",30900],["Suzuki S-Cross 1.4 Hybrid",32400],["Suzuki e VITARA",37900]];
+let zaad = 20261218;
+const rnd = () => (zaad = (zaad * 1664525 + 1013904223) % 4294967296) / 4294967296;
+const pois = l => { let L = Math.exp(-l), k = 0, p = 1; do { k++; p *= rnd(); } while (p > L); return k - 1; };
+const norm = () => { let s = 0; for (let i = 0; i < 6; i++) s += rnd(); return s - 3; };
+const LET = "BDFGHJKLNPRSTVXZ";
+const kenteken = () => { const l = () => LET[Math.floor(rnd()*LET.length)]; return `${l()}${l()}${l()}-${10+Math.floor(rnd()*89)}-${l()}`; };
+const M = ["leads","afspr","off","verk","finA","finV","verzA","verzV"];
+const SEIZOEN = [0.9,1,1.15,1.05,1,1.05,0.85,0.8,1,1.05,1,1.1];
+
+const G = TEAM.map(() => Object.fromEntries(M.map(m => [m, new Uint8Array(N)])));
+const AUTOS = [];
+TEAM.forEach((v, vi) => {
+  for (let i = 0; i < N; i++) {
+    const d = datum(i), wd = d.getDay();
+    if (wd === 0) continue;
+    const factor = (wd === 6 ? 0.6 : 1) * SEIZOEN[d.getMonth()] * (d.getFullYear() === 2026 ? 1.08 : 1) * v.fte * v.k;
+    const l = 1.75 * factor, g = G[vi];
+    const bin = (n, p) => { let k = 0; for (let j = 0; j < n; j++) k += rnd() < p; return k; };
+    g.leads[i] = pois(l); g.afspr[i] = bin(g.leads[i], v.ca); g.off[i] = bin(g.afspr[i], v.co);
+    const verk = bin(g.off[i], v.cv); g.verk[i] = verk;
+    for (let j = 0; j < verk; j++) {
+      const fa = rnd() < v.fin, fv = fa && rnd() < v.finV / v.fin, za = rnd() < v.verz, zv = za && rnd() < v.verzV / v.verz;
+      g.finA[i] += fa; g.finV[i] += fv; g.verzA[i] += za; g.verzV[i] += zv;
+      const fd = i + 10 + Math.floor(rnd() * 30);            /* gefactureerd in CAR IT na aflevering */
+      if (fd > T) continue;
+      const [omschr, basis] = MODELLEN[Math.floor(rnd()*MODELLEN.length)];
+      const opbrengst = basis * (0.97 + rnd()*0.06), marge = v.marge * (basis/33000) + norm()*900;
+      AUTOS.push({vi, naam:v.naam, d:fd, omschr, kenteken:kenteken(), opbrengst, korting:Math.max(0, 6 + norm()*2.2),
+        kostprijs:opbrengst - marge, marge, margePct:marge/opbrengst*100});
+    }
+  }
+});
+
+/* ---------- Opmaak ---------- */
+const eur0 = new Intl.NumberFormat("nl-NL",{style:"currency",currency:"EUR",maximumFractionDigits:0});
+const eur2 = new Intl.NumberFormat("nl-NL",{style:"currency",currency:"EUR",minimumFractionDigits:2});
+const nr = x => new Intl.NumberFormat("nl-NL").format(Math.round(x));
+const p0 = x => x === null || isNaN(x) ? "–" : Math.round(x) + "%";
+const p1 = x => x === null || isNaN(x) ? "–" : x.toLocaleString("nl-NL",{minimumFractionDigits:1,maximumFractionDigits:1}) + "%";
+const deel = (a,b) => b ? a / b * 100 : null;
+const MND = ["jan","feb","mrt","apr","mei","jun","jul","aug","sep","okt","nov","dec"];
+function bereik(a, b){
+  const x = datum(a), y = datum(b);
+  if (a === b) return `${x.getDate()} ${MND[x.getMonth()]} ${x.getFullYear()}`;
+  if (x.getFullYear() !== y.getFullYear()) return `${x.getDate()} ${MND[x.getMonth()]} ${x.getFullYear()} – ${y.getDate()} ${MND[y.getMonth()]} ${y.getFullYear()}`;
+  if (x.getMonth() !== y.getMonth()) return `${x.getDate()} ${MND[x.getMonth()]} – ${y.getDate()} ${MND[y.getMonth()]} ${y.getFullYear()}`;
+  return `${x.getDate()} – ${y.getDate()} ${MND[y.getMonth()]} ${y.getFullYear()}`;
+}
+const iso = i => { const d = datum(i); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
+const vanIso = s => { const [y,m,d] = s.split("-").map(Number); return dag(new Date(y,m-1,d)); };
+
+/* Trend: verschil met de vergelijkingsperiode. Bij percentages in procentpunt. */
+function trend(nu, toen, {pp=false, lagerBeter=false} = {}){
+  if (toen === null || toen === undefined || nu === null || isNaN(nu) || isNaN(toen)) return "";
+  let w, tekst;
+  if (pp) { w = nu - toen; tekst = Math.abs(Math.round(w)) + " pp"; }
+  else { if (!toen) return ""; w = (nu - toen) / Math.abs(toen) * 100; tekst = Math.abs(Math.round(w)) + "%"; }
+  const vlak = pp ? Math.abs(w) < 1 : Math.abs(w) < 1;
+  const goed = lagerBeter ? w < 0 : w > 0;
+  const cls = vlak ? "flat" : goed ? "good" : "bad";
+  const ic = vlak ? IC("minus",16) : IC(w > 0 ? "trend-up" : "trend-down",16);
+  return `<span class="adg-trend adg-trend--${cls}">${ic}${tekst}</span>`;
+}
+
+/* ---------- Staat ---------- */
+const S = {van: dag(new Date(2026,11,1)), tot: T, preset: "maand", cmp: true, cmpModus: "vorige", cVan: null, cTot: null, wie: "", tab: "trechter", sort: "marge"};
+function vergelijkRange(st = S){
+  if (!st.cmp) return null;
+  if (st.cmpModus === "eigen" && st.cVan !== null) return [st.cVan, st.cTot];
+  if (st.cmpModus === "jaar") {
+    const a = datum(st.van), b = datum(st.tot);
+    return [Math.max(0, dag(new Date(a.getFullYear()-1, a.getMonth(), a.getDate()))), Math.max(0, dag(new Date(b.getFullYear()-1, b.getMonth(), b.getDate())))];
+  }
+  const len = st.tot - st.van + 1;
+  return [Math.max(0, st.van - len), Math.max(0, st.van - 1)];
+}
+
+function grippTot(vi, a, b){
+  const t = Object.fromEntries(M.map(m => [m, 0]));
+  const lijst = vi === null ? TEAM.map((_,i) => i) : [vi];
+  lijst.forEach(i => M.forEach(m => { const arr = G[i][m]; for (let d = a; d <= b; d++) t[m] += arr[d]; }));
+  return t;
+}
+function carit(vi, a, b){
+  const l = AUTOS.filter(x => x.d >= a && x.d <= b && (vi === null || x.vi === vi));
+  const s = k => l.reduce((z,x) => z + x[k], 0);
+  return {lijst:l, n:l.length, marge:s("marge"), opbr:s("opbrengst"), korting: l.length ? s("korting")/l.length : null,
+    neg: l.filter(x => x.marge < 0).length, negSom: l.filter(x => x.marge < 0).reduce((z,x) => z + x.marge, 0), mpa: l.length ? s("marge")/l.length : null};
+}
+
+/* ---------- Render ---------- */
+function stat(label, waarde, voet){ return `<div class="adg-card"><div class="adg-stat"><div class="adg-stat__label">${label}</div><div class="adg-stat__value">${waarde}</div><div class="adg-stat__foot">${voet || "&nbsp;"}</div></div></div>`; }
+const vs = (t, oud) => t ? `${t}<span>${oud}</span>` : "";
+const label = v => v.naam + (v.fte < 1 ? ` <small>${String(v.fte).replace(".",",")} fte</small>` : v.starter ? ` <small>starter</small>` : "");
+const rijKlas = (v) => `klik${S.wie === v.naam ? " sel" : ""}`;
+
+function render(){
+  const C = vergelijkRange();
+  const vi = S.wie ? TEAM.findIndex(v => v.naam === S.wie) : null;
+  const cmpNaam = C ? (S.cmpModus === "jaar" ? "vorig jaar" : "vorige periode") : "";
+  $("periodeTxt").textContent = bereik(S.van, S.tot);
+  $("vergelijkTxt").textContent = C ? "vergeleken met " + bereik(C[0], C[1]) : "niet vergeleken";
+
+  /* Tab 1: trechter */
+  const nu = grippTot(vi, S.van, S.tot), toen = C ? grippTot(vi, C[0], C[1]) : null;
+  const team = grippTot(null, S.van, S.tot);
+  const kaart = (l, k, conv) => stat(l, nr(nu[k]), [toen ? vs(trend(nu[k], toen[k]), `${cmpNaam} ${nr(toen[k])}`) : "", conv].filter(Boolean).join(""));
+  $("kTrechter").innerHTML =
+    kaart("Leads op naam","leads") +
+    kaart("Afspraken","afspr") +
+    kaart("Offertes","off") +
+    kaart("Verkocht","verk");
+  const stappen = [["Leads","leads"],["Afspraken","afspr"],["Offertes","off"],["Verkocht","verk"]];
+  const max = Math.max(1, nu.leads);
+  $("trechterTitel").textContent = S.wie ? `Trechter ${S.wie}` : "Trechter team";
+  $("funnel").innerHTML = stappen.map(([l,k], i) => {
+    const rij = `<li class="adg-funnel__row"><span class="adg-funnel__label">${l}</span><span class="adg-funnel__bar" style="width:${Math.max(1, nu[k]/max*100)}%"></span><span class="adg-funnel__value">${nr(nu[k])}</span></li>`;
+    if (!i) return rij;
+    const [pl, pk] = stappen[i-1], c = deel(nu[k], nu[pk]), ct = toen ? deel(toen[k], toen[pk]) : null;
+    return `<li class="adg-funnel__conv"><span><strong>${p0(c)}</strong> van ${pl.toLowerCase()} naar ${l.toLowerCase()}</span>${trend(c, ct, {pp:true})}</li>` + rij;
+  }).join("") + `<li class="adg-funnel__conv" style="padding-top:12px"><span><strong>${p0(deel(nu.verk, nu.leads))}</strong> van lead tot verkoop</span>${trend(deel(nu.verk,nu.leads), toen ? deel(toen.verk,toen.leads) : null, {pp:true})}</li>`;
+
+  const tc = (t,a,b,isTeam) => { const w = deel(t[a], t[b]), tw = deel(team[a], team[b]); return `<td${!isTeam && w !== null && tw !== null && w < tw - 5 ? ' class="vd-laag"' : ""}>${p0(w)}</td>`; };
+  const rijT = (naamCel, t, cls, isTeam) => `<tr class="${cls}" data-naam="${isTeam ? "" : naamCel.split(" <")[0]}"><td><span class="vd-naam">${naamCel}</span></td><td>${nr(t.leads)}</td><td>${nr(t.afspr)}</td><td>${nr(t.off)}</td><td>${nr(t.verk)}</td>${tc(t,"afspr","leads",isTeam)}${tc(t,"off","afspr",isTeam)}${tc(t,"verk","off",isTeam)}${tc(t,"verk","leads",isTeam)}</tr>`;
+  $("tTrechter").innerHTML = `<thead><tr><th>Verkoper</th><th>Leads</th><th>Afspraken</th><th>Offertes</th><th>Verkocht</th><th>Lead → afspraak</th><th>Afspraak → offerte</th><th>Offerte → verkocht</th><th>Lead → verkocht</th></tr></thead>
+    <tbody>${TEAM.map((v,i) => rijT(label(v), grippTot(i, S.van, S.tot), rijKlas(v))).join("")}</tbody><tfoot>${rijT("Team", team, "", true)}</tfoot>`;
+
+  /* Tab 2: transactieresultaat (alleen CAR IT) */
+  const cn = carit(vi, S.van, S.tot), ct = C ? carit(vi, C[0], C[1]) : null, cteam = carit(null, S.van, S.tot);
+  const k2 = (l, w, nuW, toenW, opt, oud) => stat(l, w, ct ? vs(trend(nuW, toenW, opt), `${cmpNaam} ${oud}`) : "");
+  $("kTrans").innerHTML =
+    k2("Auto's gefactureerd", nr(cn.n), cn.n, ct && ct.n, {}, ct && nr(ct.n)) +
+    k2("Marge totaal", eur0.format(cn.marge), cn.marge, ct && ct.marge, {}, ct && eur0.format(ct.marge)) +
+    k2("Marge per auto", cn.mpa === null ? "–" : eur0.format(cn.mpa), cn.mpa, ct && ct.mpa, {}, ct && ct.mpa !== null ? eur0.format(ct.mpa) : "–") +
+    k2("Gemiddelde korting", p1(cn.korting), cn.korting, ct && ct.korting, {pp:true, lagerBeter:true}, ct && p1(ct.korting)) +
+    k2("Negatieve marge", `${cn.neg} ${cn.neg === 1 ? "auto" : "auto's"}`, cn.neg, ct && ct.neg, {lagerBeter:true}, ct && nr(ct.neg));
+  const maxMpa = Math.max(1, ...TEAM.map((_,i) => carit(i, S.van, S.tot).mpa || 0), cteam.mpa || 0);
+  const rijTr = (naamCel, t, cls, isTeam) => `<tr class="${cls}" data-naam="${isTeam ? "" : naamCel.split(" <")[0]}"><td><span class="vd-naam">${naamCel}</span></td><td>${nr(t.n)}</td><td>${eur0.format(t.marge)}</td>
+    <td><span class="vd-cel">${isTeam ? "" : `<span class="vd-bar"><i style="width:${Math.max(0,(t.mpa||0)/maxMpa*100)}%"></i><b style="left:${(cteam.mpa||0)/maxMpa*100}%"></b></span>`}<span${!isTeam && t.mpa !== null && cteam.mpa && t.mpa < cteam.mpa * 0.85 ? ' class="vd-laag"' : ""}>${t.mpa === null ? "–" : eur0.format(t.mpa)}</span></span></td>
+    <td${!isTeam && t.korting !== null && t.korting > cteam.korting + 0.5 ? ' class="vd-laag"' : ""}>${p1(t.korting)}</td><td>${t.neg}</td></tr>`;
+  $("tTrans").innerHTML = `<thead><tr><th>Verkoper</th><th>Auto's</th><th>Marge totaal</th><th>Marge per auto</th><th>Gemiddelde korting</th><th>Negatieve marge</th></tr></thead>
+    <tbody>${TEAM.map((v,i) => rijTr(label(v), carit(i, S.van, S.tot), rijKlas(v))).join("")}</tbody><tfoot>${rijTr("Team", cteam, "", true)}</tfoot>`;
+  $("autosTitel").textContent = `Transacties${S.wie ? " van " + S.wie : ""} (${cn.n})`;
+  const lijst = [...cn.lijst].sort(S.sort === "marge" ? (a,b) => a.marge - b.marge : (a,b) => b.d - a.d);
+  const dfmt = i => datum(i).toLocaleDateString("nl-NL",{day:"2-digit",month:"2-digit",year:"numeric"});
+  $("tAutos").innerHTML = `<thead><tr><th class="l">Datum</th><th class="l">Auto</th><th class="l">Kenteken</th>${S.wie ? "" : '<th class="l">Verkoper</th>'}<th>Opbrengst</th><th>Korting</th><th>Kostprijs</th><th>Marge</th><th>Marge %</th></tr></thead>
+    <tbody>${lijst.map(a => `<tr><td class="l">${dfmt(a.d)}</td><td class="l">${a.omschr}</td><td class="l">${a.kenteken}</td>${S.wie ? "" : `<td class="l">${a.naam}</td>`}<td>${eur2.format(a.opbrengst)}</td><td>${p1(a.korting)}</td><td>${eur2.format(a.kostprijs)}</td><td${a.marge < 0 ? ' class="vd-laag"' : ""}>${eur2.format(a.marge)}</td><td${a.marge < 0 ? ' class="vd-laag"' : ""}>${p1(a.margePct)}</td></tr>`).join("") || `<tr><td class="l" colspan="9">Geen transacties in deze periode.</td></tr>`}</tbody>`;
+
+  /* Tab 3: F&I */
+  const fk = (l, k) => { const w = deel(nu[k], nu.verk), o = toen ? deel(toen[k], toen.verk) : null;
+    return stat(l, p0(w), [`<span>${nr(nu[k])} van ${nr(nu.verk)} auto's</span>`, toen ? trend(w, o, {pp:true}) : ""].join("")); };
+  $("kFi").innerHTML = fk("Financiering aangeboden","finA") + fk("Financiering verkocht","finV") + fk("Verzekering aangeboden","verzA") + fk("Verzekering verkocht","verzV");
+  const fc = (t, k, isTeam) => { const w = deel(t[k], t.verk), tw = deel(team[k], team.verk);
+    return `<td title="${nr(t[k])} van ${nr(t.verk)} verkochte auto's"><span class="vd-cel">${isTeam ? "" : `<span class="vd-bar"><i style="width:${w||0}%"></i><b style="left:${tw||0}%"></b></span>`}<span${!isTeam && w !== null && tw !== null && w < tw - 5 ? ' class="vd-laag"' : ""}>${p0(w)}</span></span></td>`; };
+  const rijF = (naamCel, t, cls, isTeam) => `<tr class="${cls}" data-naam="${isTeam ? "" : naamCel.split(" <")[0]}"><td><span class="vd-naam">${naamCel}</span></td><td>${nr(t.verk)}</td>${fc(t,"finA",isTeam)}${fc(t,"finV",isTeam)}${fc(t,"verzA",isTeam)}${fc(t,"verzV",isTeam)}</tr>`;
+  $("tFi").innerHTML = `<thead><tr><th>Verkoper</th><th>Verkocht</th><th>Financiering aangeboden</th><th>Financiering verkocht</th><th>Verzekering aangeboden</th><th>Verzekering verkocht</th></tr></thead>
+    <tbody>${TEAM.map((v,i) => rijF(label(v), grippTot(i, S.van, S.tot), rijKlas(v))).join("")}</tbody><tfoot>${rijF("Team", team, "", true)}</tfoot>`;
+
+  ADGApps.hydrateIcons && ADGApps.hydrateIcons(document);
+}
+
+/* ---------- Tabs ---------- */
+function toonTab(t){
+  if (!["trechter","trans","fi"].includes(t)) t = "trechter";
+  S.tab = t;
+  [...$("tabs").children].forEach(b => b.setAttribute("aria-selected", b.dataset.tab === t ? "true" : "false"));
+  ["trechter","trans","fi"].forEach(x => $("p-" + x).hidden = x !== t);
+  history.replaceState(null, "", "#" + t);
+}
+$("tabs").onclick = e => { const b = e.target.closest("button"); if (b) toonTab(b.dataset.tab); };
+
+/* ---------- Verkoper ---------- */
+$("verkoper").innerHTML = `<option value="">Hele team</option>` + TEAM.map(v => `<option>${v.naam}</option>`).join("");
+$("verkoper").onchange = () => { S.wie = $("verkoper").value; render(); };
+document.addEventListener("click", e => {
+  const tr = e.target.closest("tr.klik"); if (!tr) return;
+  S.wie = S.wie === tr.dataset.naam ? "" : tr.dataset.naam; $("verkoper").value = S.wie; render();
+});
+$("sortSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; S.sort = b.dataset.s;
+  [...$("sortSeg").children].forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false")); render(); });
+
+/* ---------- Periodekiezer (zoals Google Ads) ---------- */
+const PRESETS = [
+  ["maand","Deze maand", () => [dag(new Date(2026,11,1)), T]],
+  ["vmaand","Vorige maand", () => [dag(new Date(2026,10,1)), dag(new Date(2026,10,30))]],
+  ["7","Laatste 7 dagen", () => [T-6, T]],
+  ["30","Laatste 30 dagen", () => [T-29, T]],
+  ["kwartaal","Dit kwartaal", () => [dag(new Date(2026,9,1)), T]],
+  ["vkwartaal","Vorig kwartaal", () => [dag(new Date(2026,6,1)), dag(new Date(2026,8,30))]],
+  ["jaar","Dit jaar", () => [dag(new Date(2026,0,1)), T]],
+  ["vjaar","Vorig jaar", () => [dag(new Date(2025,0,1)), dag(new Date(2025,11,31))]],
+  ["eigen","Aangepast", null]
+];
+let K = null;           /* concept in de popover, pas bij Toepassen naar S */
+let klikFase = 0;       /* 0 = volgende klik is begin, 1 = eind */
+let toonMaand = null;   /* eerste maand in beeld (Date, 1e van de maand) */
+
+function openPop(){
+  K = {...S}; klikFase = 0;
+  const e = datum(K.tot); toonMaand = new Date(e.getFullYear(), e.getMonth() - 1, 1);
+  $("pop").hidden = false; $("periodeKnop").setAttribute("aria-expanded","true"); tekenPop();
+}
+function sluitPop(){ $("pop").hidden = true; $("periodeKnop").setAttribute("aria-expanded","false"); }
+
+function tekenPop(){
+  $("presets").innerHTML = PRESETS.map(([k,l]) => `<button type="button" data-p="${k}" aria-pressed="${K.preset === k}">${l}</button>`).join("");
+  ["van","tot","cVan","cTot"].forEach(id => { $(id).min = iso(0); $(id).max = iso(T); });
+  $("van").value = iso(K.van); $("tot").value = iso(K.tot);
+  $("cmpAan").checked = K.cmp; $("cmpModus").value = K.cmpModus; $("cmpModus").disabled = !K.cmp;
+  const C = vergelijkRange(K);
+  $("cmpEigen").hidden = !(K.cmp && K.cmpModus === "eigen");
+  if (K.cmp && K.cmpModus === "eigen") { $("cVan").value = iso(C[0]); $("cTot").value = iso(C[1]); }
+  $("cmpLabel").textContent = C ? bereik(C[0], C[1]) : "";
+  tekenMaand($("cal1"), toonMaand, true, false, C);
+  tekenMaand($("cal2"), new Date(toonMaand.getFullYear(), toonMaand.getMonth() + 1, 1), false, true, C);
+}
+function tekenMaand(el, m, links, rechts, C){
+  const jaar = m.getFullYear(), mnd = m.getMonth(), eerste = (new Date(jaar, mnd, 1).getDay() + 6) % 7, dagen = new Date(jaar, mnd + 1, 0).getDate();
+  const naam = m.toLocaleDateString("nl-NL",{month:"long",year:"numeric"});
+  const magTerug = dag(new Date(jaar, mnd, 1)) > 0, magVooruit = dag(new Date(jaar, mnd + 2, 1)) <= T + 1 || dag(new Date(jaar, mnd + 1, 1)) <= T;
+  let h = `<div class="vd-cal__kop"><button type="button" data-nav="-1" aria-label="Vorige maand" ${links && magTerug ? "" : "hidden"}>${IC("chevron-left",18)}</button><span>${naam}</span><button type="button" data-nav="1" aria-label="Volgende maand" ${(rechts || window.innerWidth <= 900) && magVooruit ? "" : "hidden"}>${IC("chevron-right",18)}</button></div>`;
+  h += `<table><thead><tr>${["ma","di","wo","do","vr","za","zo"].map(d => `<th>${d}</th>`).join("")}</tr></thead><tbody><tr>`;
+  for (let i = 0; i < eerste; i++) h += "<td></td>";
+  for (let d = 1; d <= dagen; d++) {
+    const i = dag(new Date(jaar, mnd, d)), pos = (eerste + d - 1) % 7;
+    const eind = klikFase === 1 ? K.van : K.tot;
+    const cls = [i >= K.van && i <= eind ? "in" : "", i === K.van || i === eind ? "rand" : "", C && i >= C[0] && i <= C[1] ? "cmp" : ""].filter(Boolean).join(" ");
+    h += `<td class="${cls}"><button type="button" data-d="${i}" ${i > T || i < 0 ? "disabled" : ""}>${d}</button></td>`;
+    if (pos === 6 && d < dagen) h += "</tr><tr>";
+  }
+  el.innerHTML = h + "</tr></tbody></table>";
+}
+
+$("periodeKnop").onclick = () => $("pop").hidden ? openPop() : sluitPop();
+$("annuleer").onclick = sluitPop;
+$("toepassen").onclick = () => { if (K.tot < K.van) [K.van, K.tot] = [K.tot, K.van]; Object.assign(S, K); sluitPop(); render(); };
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("pop").hidden) sluitPop(); });
+document.addEventListener("mousedown", e => { if (!$("pop").hidden && !e.target.closest(".vd-period")) sluitPop(); });
+$("presets").onclick = e => { const b = e.target.closest("button"); if (!b) return;
+  const p = PRESETS.find(x => x[0] === b.dataset.p); K.preset = p[0]; klikFase = 0;
+  if (p[2]) { [K.van, K.tot] = p[2](); const e2 = datum(K.tot); toonMaand = new Date(e2.getFullYear(), e2.getMonth() - 1, 1); }
+  tekenPop(); };
+$("pop").addEventListener("click", e => {
+  const n = e.target.closest("[data-nav]"); if (n) { toonMaand = new Date(toonMaand.getFullYear(), toonMaand.getMonth() + Number(n.dataset.nav), 1); tekenPop(); return; }
+  const d = e.target.closest("[data-d]"); if (!d) return;
+  const i = Number(d.dataset.d); K.preset = "eigen";
+  if (klikFase === 0) { K.van = i; K.tot = i; klikFase = 1; } else { if (i < K.van) { K.tot = K.van; K.van = i; } else K.tot = i; klikFase = 0; }
+  tekenPop();
+});
+$("van").onchange = () => { if ($("van").value) { K.van = Math.min(vanIso($("van").value), T); K.preset = "eigen"; if (K.tot < K.van) K.tot = K.van; tekenPop(); } };
+$("tot").onchange = () => { if ($("tot").value) { K.tot = Math.min(vanIso($("tot").value), T); K.preset = "eigen"; if (K.tot < K.van) K.van = K.tot; tekenPop(); } };
+$("cmpAan").onchange = () => { K.cmp = $("cmpAan").checked; tekenPop(); };
+$("cmpModus").onchange = () => { K.cmpModus = $("cmpModus").value;
+  if (K.cmpModus === "eigen" && K.cVan === null) { const len = K.tot - K.van + 1; K.cVan = Math.max(0, K.van - len); K.cTot = K.van - 1; } tekenPop(); };
+$("cVan").onchange = () => { if ($("cVan").value) { K.cVan = vanIso($("cVan").value); if (K.cTot < K.cVan) K.cTot = K.cVan; tekenPop(); } };
+$("cTot").onchange = () => { if ($("cTot").value) { K.cTot = vanIso($("cTot").value); if (K.cTot < K.cVan) K.cVan = K.cTot; tekenPop(); } };
+
+toonTab(location.hash.slice(1));
+render();
+</script>
+</body>
+</html>

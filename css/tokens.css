@@ -1,0 +1,121 @@
+/* Tokens van het design system "ADG Groep Web Apps", gegenereerd uit src/ds/tokens.json.
+   Alleen de --type-* regels onderaan zijn een afkorting van de typestijlen, zodat een stylesheet
+   font: var(--type-label) kan schrijven in plaats van drie losse maten. Beweging (--dur-*, --ease-*) staat in ds/bundle.css. */
+
+@font-face{font-family:"Sofia Pro";src:url("../assets/fonts/sofiapro-400.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Sofia Pro";src:url("../assets/fonts/sofiapro-500.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"Sofia Pro";src:url("../assets/fonts/sofiapro-600.woff2") format("woff2");font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:"Sofia Pro";src:url("../assets/fonts/sofiapro-700.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Sofia Pro";src:url("../assets/fonts/sofiapro-800.woff2") format("woff2");font-weight:800;font-style:normal;font-display:swap}
+:root{
+  --canvas: #fafafa;
+  --surface: #ffffff;
+  --surface-2: #f5f6f7;
+  --surface-sunken: #f0f1f3;
+  --line: #e8e9ec;
+  --line-strong: #d9dadd;
+  --line-control: #8a8c93;
+  --ink: #282830;
+  --ink-2: #5a5a66;
+  --ink-3: #686b75;
+  --brand: #ca2222;
+  --brand-hover: #b01c1c;
+  --brand-press: #951616;
+  --brand-soft: #fde9e9;
+  --on-brand: #ffffff;
+  --focus: var(--brand);
+  --success: #1a8754;
+  --success-soft: #e7f4ed;
+  --success-ink: #146c43;
+  --warning: #e89a2b;
+  --warning-soft: #fdf3e3;
+  --warning-ink: #8a5a12;
+  --danger: #e25b1c;
+  --danger-soft: #fdeee6;
+  --danger-ink: #b2430f;
+  --info: #1f6feb;
+  --info-soft: #e8f0fe;
+  --info-ink: #1858c4;
+  --neutral-soft: #eceef1;
+  --temp-koud: #5b8def;
+  --temp-koud-soft: #e8effc;
+  --temp-koud-ink: #2f5fb8;
+  --temp-koud-tint: rgba(91, 141, 239, 0.12);
+  --temp-lauw: #e0a030;
+  --temp-lauw-soft: #fbf1dc;
+  --temp-lauw-ink: #7a5410;
+  --temp-lauw-tint: rgba(224, 160, 48, 0.14);
+  --temp-warm: #e8703a;
+  --temp-warm-soft: #fdebe2;
+  --temp-warm-ink: #a3461a;
+  --temp-warm-tint: rgba(232, 112, 58, 0.12);
+  --temp-hot: #ca2222;
+  --temp-hot-soft: #fbe6e6;
+  --temp-hot-ink: #b01c1c;
+  --temp-hot-tint: rgba(202, 34, 34, 0.10);
+  --glass: rgba(255, 255, 255, 0.62);
+  --glass-column: rgba(255, 255, 255, 0.38);
+  --glass-line: rgba(255, 255, 255, 0.92);
+  --wash-1: #d9e4fb;
+  --wash-2: #f1e9de;
+  --wash-3: #f8dcd4;
+  --chart-bar: #7486ab;
+  --toast: var(--ink);
+  --scrim: rgba(21, 21, 26, 0.32);
+  --space-0: 0;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-20: 80px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-pill: 999px;
+  --shadow-xs: 0 1px 2px rgba(40, 40, 48, 0.05);
+  --shadow-sm: 0 4px 12px -4px rgba(40, 40, 48, 0.12);
+  --shadow-md: 0 16px 40px -12px rgba(40, 40, 48, 0.24);
+  --shadow-lg: 0 24px 60px -24px rgba(40, 40, 48, 0.35);
+  --shadow-glass: 0 1px 2px rgba(20, 20, 30, 0.04), 0 10px 28px -14px rgba(20, 20, 30, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --shadow-focus: 0 0 0 4px rgba(202, 34, 34, 0.16);
+  --blur-glass: 16px;
+  --blur-glass-column: 12px;
+  --saturate-glass: 160%;
+  --control-sm: 36px;
+  --control-md: 44px;
+  --control-lg: 52px;
+  --topbar: 64px;
+  --sidebar: 248px;
+  --drawer: 560px;
+  --kanban-column: 312px;
+  --content-max: 1280px;
+  --z-sticky: 10;
+  --z-drawer: 50;
+  --z-toast: 60;
+  --target-tolerance: 10%;
+  --font-sans: "Sofia Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  /* typestijlen als font-afkorting; letterspatiering staat ernaast waar de stijl die heeft */
+  --type-display: 700 32px/40px var(--font-sans);
+  --type-display-ls: -0.02em;
+  --type-title-lg: 700 24px/32px var(--font-sans);
+  --type-title-lg-ls: -0.015em;
+  --type-title: 700 20px/28px var(--font-sans);
+  --type-title-ls: -0.01em;
+  --type-title-sm: 600 16px/24px var(--font-sans);
+  --type-body: 400 15px/24px var(--font-sans);
+  --type-body-strong: 600 15px/24px var(--font-sans);
+  --type-body-sm: 400 14px/20px var(--font-sans);
+  --type-label: 500 14px/20px var(--font-sans);
+  --type-caption: 500 13px/18px var(--font-sans);
+  --type-numeric: 700 28px/32px var(--font-sans);
+  --type-numeric-ls: -0.01em;
+  --type-code: 400 13px/20px var(--font-mono);
+}
